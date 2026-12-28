@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Alertes — SOC{% endblock %}
+{% macro tri(cle, nom) %}{% set sens = 'asc' if f.tri == cle and f.sens == 'desc' else 'desc' %}<th{% if f.tri == cle %} aria-sort="{{ 'ascending' if f.sens == 'asc' else 'descending' }}"{% endif %}><a class="{{ 'trie' if f.tri == cle }}" href="{{ url_for('alertes.liste', **dict(args, tri=cle, sens=sens)) }}">{{ nom }}{% if f.tri == cle %} {{ '↑' if f.sens == 'asc' else '↓' }}{% endif %}</a></th>{% endmacro %}
+{% block content %}
+<div class="entete"><div><h1>Alertes</h1><p>Détections de Wazuh, de Suricata, du moteur de corrélation et de l'API.</p></div>
+  <div class="actions"><a class="btn" href="{{ url_for('alertes.export', **args) }}">{{ m.ico('telecharger', 's') }}Exporter en CSV</a></div></div>
+<section class="panneau">
+  <form class="filtres" data-auto><input type="search" name="q" value="{{ f.q }}" placeholder="IP, utilisateur, description, règle" aria-label="Rechercher">
+    <select name="gravite" aria-label="Gravité"><option value="">Toute gravité</option>{{ m.options(LG, f.gravite) }}</select>
+    <select name="statut" aria-label="Statut"><option value="">Tout statut</option><option value="a_traiter"{{ ' selected' if f.statut == 'a_traiter' }}>À traiter</option>{{ m.options(LSA, f.statut) }}</select>
+    <select name="source" aria-label="Source"><option value="">Toute source</option>{% for s in sources %}<option{{ ' selected' if s == f.source }}>{{ s }}</option>{% endfor %}</select>
+    <input type="date" name="date" value="{{ f.date }}" aria-label="Date"><label class="coche"><input type="checkbox" name="mes" value="1"{{ ' checked' if f.mes }}>Mes alertes</label>
+    {% if f.technique %}<input type="hidden" name="technique" value="{{ f.technique }}"><span class="etiq mono">{{ f.technique }}</span>{% endif %}
+    {% if args %}<a class="btn nu s" href="{{ url_for('alertes.liste') }}">Effacer les filtres</a>{% endif %}</form>
+  {% if pag.items %}
+  <form method="post" action="{{ url_for('alertes.action_groupee') }}" data-selection>{{ jeton() }}
+  <div class="defile"><table><thead><tr>{% if editeur %}<th><input type="checkbox" aria-label="Tout sélectionner"></th>{% endif %}{{ tri('date', 'Date') }}{{ tri('gravite', 'Gravité') }}<th>Description</th>{{ tri('ip', 'IP') }}{{ tri('source', 'Source') }}<th>ATT&CK</th>{{ tri('statut', 'Statut') }}<th>Analyste</th><th>Prise en charge</th></tr></thead><tbody>
+  {% for a in pag.items %}<tr>{% if editeur %}<td><input type="checkbox" name="alerte_ids" value="{{ a.id }}" aria-label="Sélectionner l'alerte {{ a.id }}"></td>{% endif %}
+    <td>{{ a.horodatage|dt('court') }}</td><td>{{ m.grav(a.gravite) }}</td><td class="large"><a class="principal" href="{{ url_for('alertes.detail', aid=a.id) }}">{{ a.description }}</a><span class="sous"><span class="mono">#{{ a.id }}</span>{% if a.equipement %} sur {{ a.equipement.nom }}{% endif %}{% if a.utilisateur_concerne %}, compte {{ a.utilisateur_concerne }}{% endif %}{% for i in a.incidents %} · <a href="{{ url_for('incidents.detail', iid=i.id) }}">{{ i.reference }}</a>{% endfor %}</span></td>
+    <td>{{ m.ip(a.ip_concernee) }}</td><td>{{ a.source_detection or '—' }}</td><td>{{ m.tech(a.technique_mitre) }}</td><td>{{ m.sa(a.statut) }}</td><td>{{ m.ava(a.assignee) }}</td><td>{{ m.sla(sla_alerte(a)) }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% if editeur %}<div class="groupee"><strong data-nb>Sélection</strong>
+    <button class="btn fort s" formaction="{{ url_for('alertes.creer_incident') }}">{{ m.ico('incident', 's') }}Créer un incident</button>
+    <select name="incident_id" aria-label="Incident"><option value="">Incident existant…</option>{% for i in incidents %}<option value="{{ i.id }}">{{ i.reference }} — {{ i.titre|truncate(50) }}</option>{% endfor %}</select><button class="btn s" formaction="{{ url_for('alertes.associer') }}">Associer</button>
+    <select name="assignee_id" aria-label="Analyste"><option value="">Analyste…</option>{{ m.personnes(users) }}</select><button class="btn s" name="action" value="assigner">Assigner</button>
+    <input type="text" name="note" placeholder="Justification" aria-label="Justification"><button class="btn s" name="action" value="traitee">Traitées</button><button class="btn s" name="action" value="faux_positif">Faux positifs</button></div>{% endif %}
+  </form>{{ m.pages(pag, 'alertes.liste', args) }}
+  {% else %}{{ m.vide('alerte', 'Aucune alerte', 'Modifiez les filtres ou importez des journaux.' if args else 'Importez des journaux ou connectez Wazuh pour commencer.') }}{% endif %}
+</section>
+{% endblock %}

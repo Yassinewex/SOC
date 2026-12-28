@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Tableau de bord — SOC{% endblock %}
+{% block content %}
+<div class="entete"><div><h1>Tableau de bord</h1><p>{% if s.en_retard %}{{ s.en_retard }} alerte(s) ont dépassé leur délai de prise en charge.{% elif s.nb_nouvelles %}{{ s.nb_nouvelles }} alerte(s) à trier, toutes dans les délais.{% else %}La file de triage est vide.{% endif %}</p></div>
+  <div class="actions">{% if editeur %}<a class="btn" href="{{ url_for('passation.page') }}">{{ m.ico('passation', 's') }}Passation</a><a class="btn fort" href="{{ url_for('triage.file') }}">{{ m.ico('triage', 's') }}Ouvrir le triage</a>{% endif %}</div></div>
+
+<section class="chiffres" aria-label="Indicateurs">
+  <a href="{{ url_for('alertes.liste', statut='nouvelle') }}"><span class="nom">Alertes à trier</span><div class="val" data-compteur="{{ s.nb_nouvelles }}">{{ s.nb_nouvelles|nombre }}</div><div class="det {{ 'mal' if s.en_retard }}">{{ s.en_retard }} hors délai</div></a>
+  <a href="{{ url_for('alertes.liste', gravite='critique', statut='a_traiter') }}"><span class="nom">{{ m.grav('critique') }}</span><div class="val" data-compteur="{{ s.critiques_a_traiter }}">{{ s.critiques_a_traiter }}</div><div class="det">à traiter maintenant</div></a>
+  <a href="{{ url_for('incidents.liste', statut='ouverts') }}"><span class="nom">Incidents ouverts</span><div class="val" data-compteur="{{ s.incidents_ouverts }}">{{ s.incidents_ouverts }}</div><div class="det {{ 'mal' if s.incidents_en_retard }}">{{ s.incidents_en_retard }} hors délai, {{ s.incidents_resolus }} résolus</div></a>
+  <div><span class="nom">Prise en charge moyenne</span><div class="val">{{ (s.mtta_min / 60)|duree if s.mtta_min is not none else '—' }}</div><div class="det">MTTA sur 30 jours</div></div>
+  <div><span class="nom">Délais respectés</span><div class="val">{{ s.sla_pct if s.sla_pct is not none else '—' }}{% if s.sla_pct is not none %} <small>%</small>{% endif %}</div><div class="det {{ '' if s.sla_pct is none else 'bien' if s.sla_pct >= 90 else 'mal' if s.sla_pct < 75 }}">{{ s.nb_sla }} alertes prises en charge</div></div>
+  <a href="{{ url_for('logs.liste') }}"><span class="nom">Événements collectés</span><div class="val" data-compteur="{{ s.nb_evenements }}">{{ s.nb_evenements|nombre }}</div><div class="det">{{ s.evenements_24h|nombre }} en 24 h</div></a>
+</section>
+
+<div class="grille g-large">
+  <section class="panneau"><header><div><h2>Alertes par jour</h2><p>{{ s.total_periode }} alertes en 14 jours{% if s.variation is not none %}, {{ '+' if s.variation > 0 }}{{ s.variation }} % par rapport aux 14 jours précédents{% endif %}</p></div>
+    <div class="legende">{% for g in s.gravites %}<span><i class="carre c-{{ g.cle }}"></i>{{ g.nom }}</span>{% endfor %}</div></header>
+    <div class="dedans">{{ m.graphe('colonnes', 'evo', s.evolution, 'Alertes par jour et par gravité', 246) }}{{ m.donnees(s.evolution) }}</div></section>
+  <section class="panneau"><header><h2>Répartition</h2></header><div class="dedans">
+    {% set mg = s.gravites|map(attribute='nb')|max %}<h3>Par gravité</h3><ul class="barres">{% for g in s.gravites %}{{ m.barre(g.nom, g.nb, mg, 'c-' ~ g.cle, url_for('alertes.liste', gravite=g.cle)) }}{% endfor %}</ul>
+    {% set ms = s.statuts|map(attribute='nb')|max %}<h3 style="margin-top:20px">Par statut</h3><ul class="barres">{% for x in s.statuts %}{{ m.barre(x.nom, x.nb, ms, 'c-accent', url_for('alertes.liste', statut=x.cle)) }}{% endfor %}</ul></div></section>
+</div>
+
+<div class="grille g-large">
+  <section class="panneau"><header><h2>Incidents ouverts prioritaires</h2><a href="{{ url_for('incidents.liste', vue='tableau') }}">Vue tableau</a></header>
+    {% if s.incidents %}<div class="defile"><table><thead><tr><th>Incident</th><th>Priorité</th><th>Statut</th><th>Analyste</th><th>Résolution</th></tr></thead><tbody>
+    {% for i in s.incidents %}<tr><td class="large"><a class="principal" href="{{ url_for('incidents.detail', iid=i.id) }}">{{ i.titre }}</a><span class="sous mono">{{ i.reference }}</span></td><td>{{ m.grav(i.priorite) }}</td><td>{{ m.si(i.statut) }}</td><td>{{ m.qui(i.assignee) }}</td><td>{{ m.sla(sla_incident(i)) }}</td></tr>{% endfor %}</tbody></table></div>
+    {% else %}{{ m.vide('ok', 'Aucun incident ouvert') }}{% endif %}</section>
+  <section class="panneau"><header><h2>{{ 'Mon travail' if s.mes else 'Parc supervisé' }}</h2></header><div class="dedans">
+    {% if s.mes %}<ul class="barres"><li style="grid-template-columns:1fr auto"><a href="{{ url_for('alertes.liste', mes=1, statut='a_traiter') }}">Alertes en cours</a><b>{{ s.mes.alertes }}</b></li><li style="grid-template-columns:1fr auto"><a href="{{ url_for('incidents.liste', mes=1, statut='ouverts') }}">Incidents ouverts</a><b>{{ s.mes.incidents }}</b></li><li style="grid-template-columns:1fr auto"><a href="{{ url_for('tickets.liste', mes=1) }}">Tickets à terminer</a><b>{{ s.mes.tickets }}</b></li></ul>{% endif %}
+    <p><strong>{{ s.nb_supervisees }}</strong> machines supervisées{% if s.nb_inactives %}, dont <a href="{{ url_for('equipements.liste', etat='inactif') }}">{{ s.nb_inactives }} sans nouvelles</a>{% endif %}.</p>
+    <h3>Charge de l'équipe</h3><ul class="barres">{% set mc = [1] + s.charge|map(attribute='alertes')|list %}{% for c in s.charge %}<li><span class="lib">{{ c.user.nom_complet }}</span><span class="sous">{{ c.alertes }} alerte(s), {{ c.incidents }} incident(s)</span><b>{{ c.alertes + c.incidents }}</b></li>{% else %}<li>Aucun analyste actif.</li>{% endfor %}</ul></div></section>
+</div>
+
+<div class="grille g-large">
+  <section class="panneau"><header><div><h2>Activité des journaux</h2><p>Événements par heure, sept derniers jours (UTC)</p></div></header><div class="dedans">{{ m.graphe('chaleur', 'chal', s.chaleur, 'Événements par jour et par heure', 174) }}</div></section>
+  <section class="panneau"><header><div><h2>Adresses les plus actives</h2><p>Alertes sur 7 jours</p></div></header><div class="dedans">{% if s.top_ips %}<ul class="barres">{% for ip, n in s.top_ips %}{{ m.barre(ip, n, s.top_ips[0][1], 'c-accent', url_for('recherche.enquete', ip=ip)) }}{% endfor %}</ul>{% else %}{{ m.vide('globe', 'Aucune adresse') }}{% endif %}</div></section>
+</div>
+
+<div class="grille g-large">
+  <section class="panneau"><header><h2>Dernières alertes</h2><a href="{{ url_for('alertes.liste') }}">Toutes les alertes</a></header>
+    {% if s.dernieres %}<div class="defile"><table><thead><tr><th>Date</th><th>Gravité</th><th>Description</th><th>IP</th><th>Statut</th></tr></thead><tbody>{% for a in s.dernieres %}<tr><td>{{ a.horodatage|dt('court') }}</td><td>{{ m.grav(a.gravite) }}</td><td class="large"><a class="principal" href="{{ url_for('alertes.detail', aid=a.id) }}">{{ a.description }}</a></td><td>{{ m.ip(a.ip_concernee) }}</td><td>{{ m.sa(a.statut) }}</td></tr>{% endfor %}</tbody></table></div>
+    {% else %}{{ m.vide('alerte', 'Aucune alerte', 'Importez des journaux ou connectez Wazuh pour commencer.') }}{% endif %}</section>
+  <section class="panneau"><header><div><h2>Machines à surveiller</h2><p>Alertes non traitées, 7 jours</p></div></header>{% if s.suspectes %}<div class="defile"><table><tbody>{% for x in s.suspectes %}<tr><td><a class="principal" href="{{ url_for('equipements.detail', eid=x.equipement.id) }}">{{ x.equipement.nom }}</a><span class="sous mono">{{ x.equipement.adresse_ip }}</span></td><td>{{ m.grav(x.gravite) }}</td><td class="num">{{ x.nb }}</td></tr>{% endfor %}</tbody></table></div>{% else %}{{ m.vide('machine', 'Rien à signaler') }}{% endif %}</section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/charts.js') }}" defer></script>{% endblock %}

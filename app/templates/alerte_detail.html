@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Alerte #{{ a.id }} — SOC{% endblock %}
+{% block content %}
+<div class="entete"><div><p class="fil-ariane"><a href="{{ url_for('alertes.liste') }}">Alertes</a> / #{{ a.id }}</p><h1>{{ a.description }}</h1>
+  <div class="meta" style="margin-top:8px">{{ m.grav(a.gravite) }}{{ m.sa(a.statut) }}{{ a.horodatage|dt('sec') }}<span>{{ a.source_detection or '—' }}{% if a.regle_id %}, règle <span class="mono">{{ a.regle_id }}</span>{% endif %}</span></div></div>
+  {% if editeur %}<div class="actions">
+    {% if a.statut == 'nouvelle' %}<form method="post" action="{{ url_for('triage.action', aid=a.id) }}">{{ jeton() }}<button class="btn fort" name="action" value="prendre">{{ m.ico('ok', 's') }}Prendre en charge</button></form>{% endif %}
+    {% if not a.incidents %}<form method="post" action="{{ url_for('alertes.creer_incident') }}">{{ jeton() }}<input type="hidden" name="alerte_ids" value="{{ a.id }}"><button class="btn">{{ m.ico('incident', 's') }}Créer un incident</button></form>
+    <button class="btn" type="button" data-ouvre="associer">{{ m.ico('lien', 's') }}Associer</button>{% endif %}</div>{% endif %}</div>
+<div class="grille g-fiche">
+  <div class="pile">
+    <section class="panneau"><header><h2>Fiche d'analyse</h2>{% if a.qualifiee_le %}<p>Qualifiée le {{ a.qualifiee_le|dt }} par {{ a.qualifiee_par.nom_complet if a.qualifiee_par else '—' }}</p>{% endif %}</header><div class="dedans">
+      {% if editeur %}<form method="post" action="{{ url_for('alertes.qualifier', aid=a.id) }}" class="formulaire">{{ jeton() }}
+        <div class="deux"><label class="champ"><span>Statut</span><select name="statut">{{ m.options(LSA, a.statut) }}</select></label><label class="champ"><span>Gravité</span><select name="gravite">{{ m.options(LG, a.gravite) }}</select></label>
+          <label class="champ"><span>Analyste</span><select name="assignee_id"><option value="">Non attribuée</option>{{ m.personnes(users, a.assignee_id) }}</select></label>
+          <label class="champ"><span>Technique ATT&CK</span><input name="technique_mitre" list="techniques" value="{{ a.technique_mitre or '' }}" placeholder="T1110" maxlength="9">{% if suggestion %}<small>Suggestion : {{ suggestion|mitre_libelle }}</small>{% endif %}</label></div>
+        <label class="champ"><span>Analyse</span><textarea name="analyse" rows="4" placeholder="Ce que vous avez vérifié et constaté">{{ a.analyse or '' }}</textarea></label>
+        <label class="champ"><span>Décision</span><textarea name="decision" rows="2" placeholder="Conclusion ; obligatoire pour un faux positif">{{ a.decision or '' }}</textarea></label>
+        <div><button class="btn fort">Enregistrer</button></div></form>
+      <datalist id="techniques">{% for t in mitre_techniques() %}<option value="{{ t.id }}">{{ t.nom }}</option>{% endfor %}</datalist>
+      {% else %}<h3>Analyse</h3><p class="prose">{{ a.analyse or 'Non renseignée.' }}</p><h3>Décision</h3><p class="prose">{{ a.decision or 'Non renseignée.' }}</p>{% endif %}</div></section>
+    <section class="panneau"><header><div><h2>Événements de la même adresse</h2><p>20 plus récents</p></div>{% if a.ip_concernee %}<a href="{{ url_for('recherche.enquete', ip=a.ip_concernee) }}">Fiche d'enquête</a>{% endif %}</header>
+      {% if precedents %}<div class="defile"><table><thead><tr><th>Date</th><th>Type</th><th>Utilisateur</th><th>Message</th></tr></thead><tbody>{% for e in precedents %}<tr><td>{{ e.horodatage|dt('court') }}</td><td>{{ e.type_evenement|type_evt }}</td><td>{{ e.utilisateur or '—' }}</td><td class="large mono">{{ (e.message or '')|truncate(130) }}</td></tr>{% endfor %}</tbody></table></div>{% else %}{{ m.vide('journal', 'Aucun événement lié') }}{% endif %}</section>
+  </div>
+  <div class="pile">
+    <section class="panneau"><header><h2>Contexte</h2></header><div class="dedans"><dl class="fiche">
+      <dt>Adresse IP</dt><dd>{{ m.ip(a.ip_concernee) }}</dd><dt>Compte</dt><dd>{{ a.utilisateur_concerne or '—' }}</dd>
+      <dt>Machine</dt><dd>{% if a.equipement %}<a href="{{ url_for('equipements.detail', eid=a.equipement_id) }}">{{ a.equipement.nom }}</a>{% else %}—{% endif %}</dd>
+      {% if a.equipement %}<dt>Criticité</dt><dd>{{ m.grav(a.equipement.criticite) }}</dd>{% endif %}
+      <dt>Technique</dt><dd>{{ a.technique_mitre|mitre_libelle }}</dd><dt>Analyste</dt><dd>{{ m.qui(a.assignee) }}</dd><dt>Délai de prise en charge</dt><dd>{{ m.sla(sla_alerte(a)) }}</dd>
+      <dt>Incident</dt><dd>{% for i in a.incidents %}<a href="{{ url_for('incidents.detail', iid=i.id) }}">{{ i.reference }}</a> {% else %}—{% endfor %}</dd></dl></div></section>
+    <section class="panneau"><header><h2>Threat Intelligence</h2></header><div class="dedans">
+      {% for i in a.iocs %}<div><a class="mono" href="{{ url_for('threat_intel.liste', q=i.valeur) }}">{{ i.valeur }}</a><p class="sous">{{ i.menace or i.type }}, confiance {{ i.confiance }} %</p></div>{% else %}<p class="sous">{{ "Cette adresse est dans la base d'IOC." if ioc_ip else "Aucun indicateur lié." }}</p>{% endfor %}
+      {% if editeur and a.ip_concernee and not a.iocs %}<form method="post" action="{{ url_for('alertes.promouvoir_ioc', aid=a.id) }}">{{ jeton() }}<button class="btn s">{{ m.ico('ioc', 's') }}{{ "Lier l'IOC" if ioc_ip else "Enregistrer l'IP comme IOC" }}</button></form>{% endif %}</div></section>
+    {% if editeur and a.statut in ('nouvelle', 'en_analyse') and l2 %}<section class="panneau"><header><h2>Transférer au niveau 2</h2></header><div class="dedans"><form method="post" action="{{ url_for('triage.action', aid=a.id) }}" class="formulaire">{{ jeton() }}<select name="assignee_id" aria-label="Analyste L2" required><option value="">Analyste L2…</option>{{ m.personnes(l2) }}</select><textarea name="analyse" placeholder="Pourquoi ce transfert ?" aria-label="Motif"></textarea><button class="btn" name="action" value="transferer">{{ m.ico('escalade', 's') }}Transférer</button></form></div></section>{% endif %}
+    {% if autres %}<section class="panneau"><header><h2>Autres alertes de cette adresse</h2></header><div class="defile"><table><tbody>{% for x in autres %}<tr><td><a href="{{ url_for('alertes.detail', aid=x.id) }}">{{ x.description|truncate(60) }}</a><span class="sous">{{ x.horodatage|dt('court') }}</span></td><td>{{ m.grav(x.gravite) }}</td></tr>{% endfor %}</tbody></table></div></section>{% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block dialogues %}<dialog id="associer" aria-label="Associer à un incident"><header><h2>Associer à un incident</h2>{{ m.fermer() }}</header><form method="post" action="{{ url_for('alertes.associer') }}" class="contenu">{{ jeton() }}<input type="hidden" name="alerte_ids" value="{{ a.id }}"><label class="champ"><span>Incident ouvert</span><select name="incident_id" required><option value="">Choisir…</option>{% for i in incidents %}<option value="{{ i.id }}">{{ i.reference }} — {{ i.titre }}</option>{% endfor %}</select></label><footer><button class="btn fort">Associer</button></footer></form></dialog>{% endblock %}

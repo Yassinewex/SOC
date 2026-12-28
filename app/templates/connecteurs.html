@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Connecteurs — SOC{% endblock %}
+{% block content %}
+<div class="entete"><div><h1>Connecteurs</h1><p>État des outils reliés. Les adresses et les clés se règlent dans les variables d'environnement, jamais dans l'interface.</p></div>{% if wazuh %}<form method="post" action="{{ url_for('logs.synchroniser_wazuh') }}">{{ jeton() }}<button class="btn fort">{{ m.ico('sync', 's') }}Synchroniser Wazuh</button></form>{% endif %}</div>
+<div class="grille g-large"><section class="panneau"><header><h2>Outils</h2></header><div class="defile"><table><thead><tr><th>Outil</th><th>État</th><th>Réglage</th></tr></thead><tbody>{% for e in etats %}<tr><td><span class="principal">{{ e.nom }}</span><span class="sous">{{ e.detail }}</span></td><td><span class="pastille {{ 'bien' if e.ok else 'creux' }}">{{ 'Configuré' if e.ok else 'Non configuré' }}</span></td><td class="mono">{{ e.var }}</td></tr>{% endfor %}</tbody></table></div>{% if derniere %}<div class="dedans sous">Dernière synchronisation Wazuh : {{ derniere.horodatage|dt }}</div>{% endif %}</section>
+<section class="panneau"><header><h2>Sources reçues</h2></header>{% if sources %}<div class="defile"><table><thead><tr><th>Source</th><th class="num">Événements</th><th>Dernier</th></tr></thead><tbody>{% for s, n, d in sources %}<tr><td>{{ s or '—' }}</td><td class="num">{{ n|nombre }}</td><td>{{ d|dt('court') }}</td></tr>{% endfor %}</tbody></table></div>{% else %}{{ m.vide('journal', 'Aucun événement reçu') }}{% endif %}</section></div>
+<section class="panneau"><header><div><h2>Envoyer des données par l'API</h2><p>Créez un jeton dans <a href="{{ url_for('profil.page') }}#jetons">Mon profil</a>, puis :</p></div></header><div class="dedans"><pre class="secret" style="white-space:pre-wrap">curl -X POST {{ request.host_url }}api/evenements \
+  -H "Authorization: Bearer soc_VOTRE_JETON" -H "Content-Type: application/json" \
+  -d '[{"type":"echec_authentification","utilisateur":"root","ip":"203.0.113.9","equipement":"srv-linux-01"}]'</pre></div></section>
+{% endblock %}

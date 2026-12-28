@@ -1,0 +1,7 @@
+{% extends "_porte.html" %}
+{% block title %}Vérification — SOC{% endblock %}
+{% block porte %}<form method="post">{{ jeton() }}
+  <div><h1>Vérification</h1><p class="sous">Saisissez le code à 6 chiffres de votre application d'authentification.</p></div>
+  <label class="champ"><span>Code</span><input class="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required autofocus></label>
+  <button class="btn fort">Vérifier</button><a class="btn nu" href="{{ url_for('auth.login') }}">Revenir à la connexion</a>
+</form>{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Triage — SOC{% endblock %}
+{% macro fiche(a, mienne) %}<article class="fiche-a">
+  <div class="cote">{{ m.grav(a.gravite) }}{{ m.sla(sla_alerte(a)) }}</div>
+  <div><h3><a href="{{ url_for('alertes.detail', aid=a.id) }}">{{ a.description }}</a></h3><div class="meta"><span class="mono">#{{ a.id }}</span>{{ a.horodatage|dt('court') }}<span>{{ a.source_detection }}</span>{% if a.ip_concernee %}{{ m.ip(a.ip_concernee) }}{% endif %}{% if a.equipement %}<span>{{ a.equipement.nom }}</span>{% endif %}{% if a.utilisateur_concerne %}<span>compte {{ a.utilisateur_concerne }}</span>{% endif %}{% if a.technique_mitre %}{{ m.tech(a.technique_mitre) }}{% elif suggestion(a.description) %}<span title="Suggestion automatique">suggestion {{ suggestion(a.description) }}</span>{% endif %}{% if a.iocs %}<span class="pastille mal">IOC connu</span>{% endif %}</div></div>
+  <div class="meta">{% for i in a.incidents %}<a href="{{ url_for('incidents.detail', iid=i.id) }}">{{ i.reference }}</a>{% endfor %}</div>
+  <form method="post" action="{{ url_for('triage.action', aid=a.id) }}">{{ jeton() }}<input type="text" name="analyse" maxlength="1000" placeholder="Note d'analyse (obligatoire pour un faux positif)" aria-label="Note d'analyse">
+    {% if not mienne %}<button class="btn fort s" name="action" value="prendre">Prendre</button>{% else %}<button class="btn fort s" name="action" value="traitee">Traitée</button>{% endif %}
+    <button class="btn s" name="action" value="faux_positif">Faux positif</button>
+    {% if l2 %}<select name="assignee_id" aria-label="Analyste L2"><option value="">Analyste L2…</option>{{ m.personnes(l2, l2[0].id if l2|length == 1) }}</select><button class="btn s" name="action" value="transferer">Transférer</button>{% endif %}</form>
+</article>{% endmacro %}
+{% block content %}
+<div class="entete"><div><h1>Triage</h1><p>Les plus graves d'abord, puis les plus anciennes.</p></div><div class="actions sous"><span><kbd>J</kbd> <kbd>K</kbd> circuler</span><span><kbd>P</kbd> prendre</span><span><kbd>Entrée</kbd> ouvrir</span></div></div>
+<section class="panneau"><header><h2>File d'attente</h2><p>{{ total }} alerte(s){% if total > 100 %}, 100 affichées{% endif %}</p></header>{% for a in nouvelles %}{{ fiche(a, False) }}{% else %}{{ m.vide('ok', 'File vide', 'Toutes les alertes ont été prises en charge.') }}{% endfor %}</section>
+<section class="panneau"><header><h2>Mes alertes en analyse</h2><p>{{ mes|length }}</p></header>{% for a in mes %}{{ fiche(a, True) }}{% else %}{{ m.vide('triage', 'Aucune alerte en cours', 'Prenez une alerte dans la file ci-dessus.') }}{% endfor %}</section>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block corps %}
+<div class="entree">
+  <section class="scene"><canvas aria-hidden="true"></canvas>
+    <div class="sceau">{{ m.ico('logo') }}</div>
+    <div class="enseigne"><p class="mot" aria-label="SOC"><span>S</span><span>O</span><span>C</span></p><p class="sens">Cyber Security Operations Center</p></div>
+    <div class="pied"><p>Accès réservé. Toutes les connexions sont enregistrées.</p></div>
+  </section>
+  <main class="porte">{% block porte %}{% endblock %}</main>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/login.js') }}" defer></script>{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "_porte.html" %}
+{% block title %}Connexion — SOC{% endblock %}
+{% block porte %}<form method="post">{{ jeton() }}
+  <div><h1>Connexion</h1><p class="sous">Avec votre compte de l'équipe SOC.</p></div>
+  <label class="champ"><span>Nom d'utilisateur</span><input name="username" autocomplete="username" required autofocus maxlength="64"></label>
+  <label class="champ"><span>Mot de passe</span><input type="password" name="password" autocomplete="current-password" required></label>
+  <button class="btn fort">Se connecter</button>
+</form>{% endblock %}

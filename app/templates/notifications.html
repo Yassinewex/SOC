@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Notifications — SOC{% endblock %}
+{% block content %}
+<div class="entete"><div><h1>Notifications</h1></div><form method="post" action="{{ url_for('main.tout_lire') }}">{{ jeton() }}<button class="btn">Tout marquer comme lu</button></form></div>
+<section class="panneau">{% if pag.items %}<div class="defile"><table><tbody>{% for n in pag.items %}<tr><td style="width:36px"><i class="puce {{ 'lue' if n.lue else n.niveau }}" style="display:block;margin:0"></i></td><td class="large"><a class="{{ 'principal' if not n.lue }}" href="{{ url_for('main.ouvrir_notification', nid=n.id) }}">{{ n.titre }}</a></td><td>{{ n.cree_le|dt }}</td></tr>{% endfor %}</tbody></table></div>{{ m.pages(pag, 'main.notifications', args) }}{% else %}{{ m.vide('cloche', 'Aucune notification', 'Vous serez prévenu des alertes critiques et de ce qui vous est assigné.') }}{% endif %}</section>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" if not current_user.doit_changer_mdp else "_porte.html" %}
+{% block title %}Mot de passe — SOC{% endblock %}
+{% macro formulaire() %}<form method="post" class="formulaire">{{ jeton() }}
+  <div><h1>Changer le mot de passe</h1><p class="sous">{{ "Votre mot de passe est provisoire : choisissez le vôtre pour continuer." if current_user.doit_changer_mdp else "Vos autres sessions ouvertes seront fermées." }}</p></div>
+  <label class="champ"><span>Mot de passe actuel</span><input type="password" name="actuel" autocomplete="current-password" required></label>
+  <label class="champ"><span>Nouveau mot de passe</span><input type="password" name="nouveau" autocomplete="new-password" minlength="10" maxlength="128" required><small>10 caractères minimum, avec des lettres et des chiffres.</small></label>
+  <label class="champ"><span>Confirmation</span><input type="password" name="confirmation" autocomplete="new-password" required></label>
+  <button class="btn fort">Enregistrer</button></form>{% endmacro %}
+{% block content %}<div class="panneau" style="max-width:460px"><div class="dedans">{{ formulaire() }}</div></div>{% endblock %}
+{% block porte %}{{ formulaire() }}{% endblock %}

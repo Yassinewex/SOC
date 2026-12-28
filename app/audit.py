@@ -1,0 +1,43 @@
+"""Libellés lisibles des actions du journal d'audit."""
+ACTIONS = {
+    "connexion": "Connexion", "deconnexion": "Déconnexion", "echec_connexion": "Échec de connexion",
+    "changement_mot_de_passe": "Mot de passe modifié", "activation_2fa": "Double authentification activée",
+    "desactivation_2fa": "Double authentification désactivée", "creation_jeton_api": "Jeton API créé",
+    "revocation_jeton_api": "Jeton API révoqué",
+    "creation_utilisateur": "Utilisateur créé", "modification_utilisateur": "Utilisateur modifié",
+    "activation_utilisateur": "Compte activé", "desactivation_utilisateur": "Compte désactivé",
+    "reinitialisation_mot_de_passe": "Mot de passe réinitialisé", "reinitialisation_2fa": "2FA réinitialisée",
+    "qualification_alerte": "Alerte qualifiée", "api_statut_alerte": "Statut d'alerte (API)",
+    "api_creation_alerte": "Alerte reçue (API)", "api_import_evenements": "Événements reçus (API)",
+    "action_groupee_alertes": "Action groupée sur des alertes",
+    "triage_prise_en_charge": "Alerte prise en charge", "triage_faux_positif": "Alerte classée faux positif",
+    "triage_transfert_l2": "Alerte transférée au L2", "triage_traitee": "Alerte traitée",
+    "creation_incident": "Incident créé", "creation_incident_pcap": "Incident créé depuis un flux",
+    "association_alertes": "Alertes associées", "changement_statut": "Statut modifié",
+    "changement_priorite": "Priorité modifiée", "changement_assignee": "Analyste modifié",
+    "changement_responsable": "Responsable modifié", "changement_categorie": "Catégorie modifiée",
+    "reouverture": "Incident rouvert", "escalade": "Escalade", "commentaire": "Commentaire ajouté",
+    "ajout_preuve": "Preuve ajoutée", "consultation_preuve": "Preuve téléchargée",
+    "verification_preuve": "Intégrité vérifiée",
+    "association_ioc": "IOC associé", "dissociation_ioc": "IOC retiré", "application_playbook": "Playbook appliqué",
+    "ajout_action_nist": "Action NIST ajoutée", "affectation_action_nist": "Action NIST affectée",
+    "statut_action_nist": "Statut d'action NIST", "validation_action_nist": "Action NIST validée",
+    "preuve_action_nist": "Preuve d'action NIST", "suppression_action_nist": "Action NIST supprimée",
+    "changement_phase_nist": "Phase NIST modifiée", "generation_rapport": "Rapport généré",
+    "creation_ticket": "Ticket créé", "suppression_ticket": "Ticket supprimé",
+    "creation_equipement": "Équipement ajouté", "modification_equipement": "Équipement modifié",
+    "changement_etat_equipement": "État d'équipement", "suppression_equipement": "Équipement supprimé",
+    "import_agents_wazuh": "Agents Wazuh importés", "import_journaux": "Journaux importés",
+    "synchronisation_wazuh": "Synchronisation Wazuh", "analyse_pcap": "Capture analysée",
+    "suppression_capture": "Capture supprimée", "import_suricata": "Alertes Suricata importées",
+    "ajout_ioc": "IOC ajouté", "suppression_ioc": "IOC supprimé", "correlation_ioc": "IOC corrélé",
+    "recherche_misp": "Recherche MISP", "import_ioc_misp": "IOC importé de MISP",
+    "promotion_ioc_alerte": "IP promue en IOC", "modification_regle": "Règle modifiée",
+    "execution_correlation": "Moteur de corrélation lancé", "passation": "Passation de quart",
+    "accuse_passation": "Passation acceptée", "export_csv": "Export CSV",
+    "reinitialisation_scenario": "Scénario réinitialisé", "chargement_demo": "Données de démo chargées",
+}
+
+
+def libelle_action(code):
+    return ACTIONS.get(code, (code or "").replace("_", " ").capitalize())

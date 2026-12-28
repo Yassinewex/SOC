@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ cap.nom }} — SOC{% endblock %}
+{% block content %}
+<div class="entete"><div><p class="fil-ariane"><a href="{{ url_for('pcap.upload') }}">Analyse réseau</a> / {{ cap.nom }}</p><h1>{{ cap.nom }}</h1><p>Analysée le {{ cap.analyse_le|dt }}{% if cap.auteur %} par {{ cap.auteur.nom_complet }}{% endif %}, SHA-256 <code title="{{ cap.sha256 }}">{{ cap.sha256[:16] }}…</code></p></div></div>
+<section class="chiffres"><div><span class="nom">Paquets</span><div class="val">{{ cap.nb_paquets|nombre if cap.nb_paquets else '—' }}</div></div><div><span class="nom">{{ 'Détections' if cap.type == 'suricata' else 'Flux' }}</span><div class="val">{{ cap.nb_flux }}</div></div><div><span class="nom">Suspects</span><div class="val">{{ cap.nb_suspects }}</div></div>{% if resume.get('nb_octets') %}<div><span class="nom">Volume</span><div class="val">{{ resume.nb_octets|octets }}</div></div>{% endif %}</section>
+{% if resume.get('protocoles') %}{% set maxi = resume.protocoles.values()|max %}<section class="panneau"><header><div><h2>Protocoles</h2><p>{{ ((resume.debut or '')|string)[:19]|replace('T', ' ') }} → {{ ((resume.fin or '')|string)[:19]|replace('T', ' ') }} UTC</p></div></header><div class="dedans"><ul class="barres">{% for p, n in resume.protocoles|dictsort(by='value', reverse=true) %}{{ m.barre(p, n, maxi) }}{% endfor %}</ul>{% if resume.get('remarque') %}<p class="sous">{{ resume.remarque }}</p>{% endif %}</div></section>{% endif %}
+{% if resume.get('tshark') %}<section class="panneau"><header><h2>Hiérarchie des protocoles (TShark)</h2></header><div class="dedans defile"><pre class="mono">{{ resume.tshark }}</pre></div></section>{% endif %}
+<section class="panneau"><header><h2>Flux</h2><p>Suspects en premier</p></header>{% if flux %}{% include "_flux.html" %}{% else %}{{ m.vide('reseau', 'Aucun flux') }}{% endif %}</section>
+{% endblock %}

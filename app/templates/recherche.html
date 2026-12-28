@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Recherche — SOC{% endblock %}
+{% block content %}
+<div class="entete"><div><h1>Recherche et enquête</h1><p>Une adresse IP ouvre sa fiche d'enquête complète. Tout le reste cherche dans les incidents, alertes, IOC, machines, comptes et tickets.</p></div></div>
+<section class="panneau"><form class="filtres"><input type="search" name="q" value="{{ q }}" placeholder="192.168.56.20, root, INC-2026-0001, T1110…" aria-label="Rechercher" autofocus minlength="2" style="max-width:560px"><button class="btn fort">Rechercher</button></form>
+{% if groupes %}{% for nom, lignes in groupes %}<div class="dedans" style="border-bottom:1px solid var(--trait)"><h2>{{ nom }}</h2>{% for r in lignes %}<p><a href="{{ r.lien }}">{{ r.titre }}</a> <span class="sous">{{ LG.get(r.detail, r.detail)|replace('_', ' ') }}</span></p>{% endfor %}</div>{% endfor %}{% else %}{{ m.vide('recherche', 'Aucun résultat' if q else 'Que cherchez-vous ?', 'Vérifiez l’orthographe ou élargissez la recherche.' if q else 'Raccourci disponible partout : Ctrl K.') }}{% endif %}</section>
+{% endblock %}

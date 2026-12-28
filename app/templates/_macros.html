@@ -1,0 +1,39 @@
+{% macro ico(nom, cls='') %}<svg class="ico {{ cls }}" aria-hidden="true"><use href="{{ url_for('static', filename='img/icones.svg') }}#{{ nom }}"/></svg>{% endmacro %}
+
+{% macro grav(g) %}<span class="grav g-{{ g }}"><span class="niv" aria-hidden="true"><i></i><i></i><i></i><i></i></span>{{ LG.get(g, g) }}</span>{% endmacro %}
+
+{% macro sa(s) %}<span class="pastille {{ {'nouvelle':'neuf','en_analyse':'cours','traitee':'bien','faux_positif':'creux'}.get(s,'') }}">{{ LSA.get(s, s) }}</span>{% endmacro %}
+
+{% macro si(s) %}<span class="pastille {{ {'nouveau':'neuf','en_investigation':'cours','escalade':'chaud','resolu':'bien','cloture':'creux'}.get(s,'') }}">{{ LSI.get(s, s) }}</span>{% endmacro %}
+
+{% macro sla(e) %}{% if e %}<span class="sla {{ e.niveau if not (e.termine and not e.depasse) else '' }}" title="Échéance : {{ e.echeance.strftime('%d/%m/%Y %H:%M') }} UTC">
+{%- if e.termine %}{{ 'Tenu' if not e.depasse else 'Dépassé ' ~ (e.reste_min|duree_min) }}{% elif e.depasse %}Retard {{ e.reste_min|duree_min }}{% else %}Reste {{ e.reste_min|duree_min }}{% endif -%}
+<span class="jauge"><i style="width:{{ e.pct }}%"></i></span></span>{% else %}—{% endif %}{% endmacro %}
+
+{% macro ip(v) %}{% if v %}<a class="ip" href="{{ url_for('recherche.enquete', ip=v) }}" title="Ouvrir la fiche d'enquête">{{ v }}</a>{% else %}—{% endif %}{% endmacro %}
+
+{% macro qui(u, vide='Non attribué') %}{% if u %}<span class="qui"><span class="avatar" aria-hidden="true">{{ u.initiales }}</span>{{ u.nom_complet }}</span>{% else %}<span class="sous">{{ vide }}</span>{% endif %}{% endmacro %}
+
+{% macro ava(u) %}{% if u %}<span class="avatar" title="{{ u.nom_complet }}">{{ u.initiales }}</span><span class="lecteur">{{ u.nom_complet }}</span>{% else %}—{% endif %}{% endmacro %}
+
+{% macro tech(t) %}{% if t %}<a class="etiq mono" href="{{ url_for('alertes.liste', technique=t) }}" title="{{ t|mitre_libelle }}">{{ t }}</a>{% else %}—{% endif %}{% endmacro %}
+
+{% macro vide(icone, titre, texte='') %}<div class="vide">{{ ico(icone) }}<strong>{{ titre }}</strong>{{ texte }}</div>{% endmacro %}
+
+{% macro options(choix, actuel=None) %}{% for k, v in choix.items() %}<option value="{{ k }}"{{ ' selected' if k == actuel }}>{{ v }}</option>{% endfor %}{% endmacro %}
+{% macro personnes(users, actuel=None) %}{% for u in users %}<option value="{{ u.id }}"{{ ' selected' if u.id == actuel }}>{{ u.nom_complet }}</option>{% endfor %}{% endmacro %}
+
+{% macro pages(pag, route, args) %}{% if pag.total %}<div class="pages"><span>{{ pag.first }}–{{ pag.last }} sur {{ pag.total|nombre }}</span>
+{% if pag.pages > 1 %}<nav aria-label="Pages">{% for p in pag.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+{% if p == pag.page %}<span class="page-link" aria-current="page">{{ p }}</span>{% elif p %}<a class="page-link" href="{{ url_for(route, page=p, **args) }}">{{ p }}</a>{% else %}<span class="page-link">…</span>{% endif %}{% endfor %}</nav>{% endif %}</div>{% endif %}{% endmacro %}
+
+{% macro graphe(type, id, d, titre, h=230) %}<script type="application/json" id="d-{{ id }}">{{ d|tojson }}</script><div class="graphe" data-graphe="{{ type }}" data-source="d-{{ id }}" data-titre="{{ titre }}" data-h="{{ h }}" style="min-height:{{ h }}px"></div>{% endmacro %}
+
+{% macro donnees(d) %}<details class="donnees"><summary>Voir les données</summary><div class="defile"><table><thead><tr><th>Date</th>{% for s in d.series %}<th class="num">{{ s.nom }}</th>{% endfor %}</tr></thead><tbody>
+{% for l in d.labels %}{% set i = loop.index0 %}<tr><td>{{ l }}</td>{% for s in d.series %}<td class="num">{{ s.valeurs[i] }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div></details>{% endmacro %}
+
+{% macro barre(lib, n, maxi, cls='c-accent', lien=None) %}<li>{% if lien %}<a class="lib" href="{{ lien }}">{{ lib }}</a>{% else %}<span class="lib">{{ lib }}</span>{% endif %}<span class="piste"><i class="{{ cls }}" style="width:{{ (n / maxi * 100)|round(1) if maxi else 0 }}%"></i></span><b>{{ n }}</b></li>{% endmacro %}
+
+{% macro depot(nom, accept, texte) %}<label class="depot">{{ ico('envoyer') }}<span data-nom>{{ texte }}</span><small class="sous">{{ accept }}</small><input type="file" name="{{ nom }}" accept="{{ accept }}" required aria-label="{{ texte }}"></label>{% endmacro %}
+
+{% macro fermer() %}<button type="button" class="icone" data-ferme aria-label="Fermer">{{ ico('fermer') }}</button>{% endmacro %}

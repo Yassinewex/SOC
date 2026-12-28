@@ -1,0 +1,74 @@
+{% import "_macros.html" as m %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<title>{% block title %}SOC{% endblock %}</title>
+<link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+<link data-icones href="{{ url_for('static', filename='img/icones.svg') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</head>
+<body{% if current_user.is_authenticated and not current_user.doit_changer_mdp %} data-direct{% endif %}>
+{% block corps %}
+{% macro lien(route, icone, nom, prefixe, c=None, vif=False) %}<a href="{{ url_for(route) }}"{% if request.endpoint and (request.endpoint == prefixe or request.endpoint.startswith(prefixe ~ '.')) %} aria-current="page"{% endif %}>{{ m.ico(icone) }}<span>{{ nom }}</span>{% if vif %}<b class="compte" data-c="nouvelles"{{ ' hidden' if not c }}>{{ c }}</b>{% endif %}</a>{% endmacro %}
+<a class="saut" href="#contenu">Aller au contenu</a>
+<div class="app">
+<aside class="lateral">
+  <a class="marque" href="{{ url_for('main.tableau_de_bord') }}"><span class="sceau">{{ m.ico('logo') }}</span><b>SOC</b><small>Team</small></a>
+  <nav class="menu" aria-label="Navigation principale">
+    <h2>Opérations</h2>
+    {{ lien('main.tableau_de_bord', 'tableau', 'Tableau de bord', 'main.tableau_de_bord') }}
+    {% if editeur %}{{ lien('triage.file', 'triage', 'Triage', 'triage', nb_a_trier, True) }}{% endif %}
+    {{ lien('alertes.liste', 'alerte', 'Alertes', 'alertes') }}
+    {{ lien('incidents.liste', 'incident', 'Incidents', 'incidents') }}
+    {{ lien('tickets.liste', 'ticket', 'Tickets', 'tickets') }}
+    {% if editeur %}{{ lien('passation.page', 'passation', 'Passation de quart', 'passation') }}{% endif %}
+    <h2>Investigation</h2>
+    {{ lien('recherche.page', 'recherche', 'Recherche et enquête', 'recherche') }}
+    {{ lien('logs.liste', 'journal', 'Journaux', 'logs') }}
+    {{ lien('pcap.upload', 'reseau', 'Analyse réseau', 'pcap') }}
+    {{ lien('threat_intel.liste', 'ioc', 'Threat Intelligence', 'threat_intel') }}
+    <h2>Détection</h2>
+    {{ lien('regles.liste', 'regle', 'Règles de corrélation', 'regles.liste') }}
+    {{ lien('regles.matrice', 'mitre', 'Matrice ATT&CK', 'regles.matrice') }}
+    {{ lien('equipements.liste', 'machine', 'Équipements', 'equipements') }}
+    <h2>Pilotage</h2>
+    {% if chef or admin %}{{ lien('rapports.tableau', 'rapport', 'Rapports', 'rapports') }}{% endif %}
+    {% if ingestion %}{{ lien('regles.connecteurs', 'connecteur', 'Connecteurs', 'regles.connecteurs') }}{% endif %}
+    {{ lien('scenarios.liste', 'scenario', 'Scénarios guidés', 'scenarios') }}
+    {% if chef or admin %}{{ lien('main.historique', 'audit', "Journal d'audit", 'main.historique') }}{% endif %}
+    {% if admin %}{{ lien('main.utilisateurs', 'users', 'Utilisateurs', 'main.utilisateurs') }}{% endif %}
+  </nav>
+</aside>
+<div class="corps">
+  <header class="haut">
+    <button class="icone menu-btn" type="button" aria-label="Menu" aria-expanded="false">{{ m.ico('menu') }}</button>
+    <button class="chercher" type="button">{{ m.ico('recherche', 's') }}<span>Rechercher une IP, une alerte, une page…</span><kbd>Ctrl K</kbd></button>
+    <div class="fin">
+      <button class="horloge" type="button" title="Cliquer : UTC / heure locale"><i class="pouls"></i><time></time><span class="lecteur">Changer de fuseau</span></button>
+      <button class="icone" type="button" data-theme-bascule aria-label="Changer de thème">{{ m.ico('lune') }}</button>
+      <details class="deroule"><summary class="icone" aria-label="Notifications">{{ m.ico('cloche') }}<b class="compte" data-c="notes"{{ ' hidden' if not nb_non_lues }}>{{ nb_non_lues }}</b></summary>
+        <div class="volet notes"><div class="titre"><strong>Notifications</strong></div><div data-notes><p class="vide">Chargement…</p></div>
+          <a href="{{ url_for('main.notifications') }}">{{ m.ico('liste', 's') }}Toutes les notifications</a></div></details>
+      <details class="deroule"><summary class="icone" aria-label="Compte de {{ current_user.nom_complet }}"><span class="avatar">{{ current_user.initiales }}</span></summary>
+        <div class="volet"><div class="titre"><strong>{{ current_user.nom_complet }}</strong><small>{{ current_user.role_libelle }}</small></div>
+          <a href="{{ url_for('profil.page') }}">{{ m.ico('profil', 's') }}Mon profil et sécurité</a>
+          <form method="post" action="{{ url_for('auth.logout') }}">{{ jeton() }}<button class="ligne">{{ m.ico('sortie', 's') }}Se déconnecter</button></form></div></details>
+    </div>
+  </header>
+  <main class="page" id="contenu" tabindex="-1">{% block content %}{% endblock %}</main>
+</div>
+</div>
+<div class="voile-m"></div>
+<div class="ouverture" aria-hidden="true"><i></i><i></i><div><p><span>S</span><span>O</span><span>C</span></p><hr></div></div>
+<dialog id="palette" aria-label="Recherche rapide"><input type="text" placeholder="IP, utilisateur, incident, technique, page…" aria-label="Rechercher" autocomplete="off" spellcheck="false"><div class="res"></div></dialog>
+<dialog id="confirmation" aria-label="Confirmation"><form method="dialog" class="contenu"><h2>Confirmer</h2><p class="prose"></p><footer><button class="btn" value="non">Annuler</button><button class="btn fort" value="oui">Confirmer</button></footer></form></dialog>
+{% block dialogues %}{% endblock %}
+{% endblock %}
+<div class="bulles" role="status" aria-live="polite">{% for cat, msg in get_flashed_messages(with_categories=true) %}<div class="bulle {{ cat }}">{{ m.ico({'success':'ok','info':'info'}.get(cat, 'alerte')) }}<p>{{ msg }}</p><button type="button" aria-label="Fermer">{{ m.ico('fermer', 's') }}</button></div>{% endfor %}</div>
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

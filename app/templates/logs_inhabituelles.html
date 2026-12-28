@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Connexions inhabituelles — SOC{% endblock %}
+{% block content %}
+<div class="entete"><div><p class="fil-ariane"><a href="{{ url_for('logs.liste') }}">Journaux</a> / connexions inhabituelles</p><h1>Connexions inhabituelles</h1><p>Connexions réussies précédées de trois échecs ou plus, entre 22 h et 6 h UTC, ou depuis une adresse nouvelle pour le compte. Ce sont des pistes, pas des preuves.</p></div></div>
+<section class="panneau">{% if resultats %}<div class="defile"><table><thead><tr><th>Date</th><th>Utilisateur</th><th>IP source</th><th>Machine</th><th>Pourquoi</th></tr></thead><tbody>{% for e, motifs in resultats %}<tr><td>{{ e.horodatage|dt }}</td><td class="principal">{{ e.utilisateur or '—' }}</td><td>{{ m.ip(e.ip_source) }}</td><td>{{ e.equipement.nom if e.equipement else '—' }}</td><td>{% for x in motifs %}<span class="pastille {{ 'mal' if 'échecs' in x else 'cours' }}">{{ x }}</span> {% endfor %}</td></tr>{% endfor %}</tbody></table></div>{% else %}{{ m.vide('ok', 'Aucune connexion inhabituelle') }}{% endif %}</section>
+{% endblock %}

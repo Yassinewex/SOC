@@ -1,0 +1,5 @@
+{% extends "base.html" if current_user.is_authenticated and not current_user.doit_changer_mdp else "_porte.html" %}
+{% block title %}{{ titre }} — SOC{% endblock %}
+{% macro contenu() %}<div class="erreur"><span class="num">{{ code }}</span><h1>{{ titre }}</h1><p>{{ texte }}</p><a class="btn fort" href="{{ url_for('main.tableau_de_bord') }}">Revenir au tableau de bord</a></div>{% endmacro %}
+{% block content %}{{ contenu() }}{% endblock %}
+{% block porte %}{{ contenu() }}{% endblock %}
