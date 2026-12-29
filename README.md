@@ -168,6 +168,18 @@ The suite was run on SQLite and on PostgreSQL 16.
 
 ---
 
+## 🧩 With my other projects
+| Project | Its part |
+|---|---|
+| 🎣 [**Phishing-Analyzer**](https://github.com/Yassinewex/Phishing-Analyzer) | Reads a suspicious email, says why it is phishing, and writes the rules to find who clicked |
+| 🔎 [**Detection-Lab**](https://github.com/Yassinewex/Detection-Lab) | Runs these rules, and its own, on Windows events, and proves that attacks are detected |
+| 🛡️ **SOC** | Receives the alerts, for triage and investigation |
+| 🏢 [**Active Directory lab**](https://github.com/Yassinewex/Active-Directory-IIS-Lab) | The Windows network to protect |
+
+Phishing-Analyzer and Detection-Lab send their alerts here through the API: create a token in the platform, put it in the `SOC_TOKEN` variable, and add `--soc http://localhost:5000` to their command.
+
+---
+
 ## ⚠️ Limitations
 * The Wazuh, MISP and Suricata connections were tested with sample files, not with live servers.
 * All data shown in the screenshots is fictional.
