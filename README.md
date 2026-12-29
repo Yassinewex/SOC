@@ -169,14 +169,18 @@ The suite was run on SQLite and on PostgreSQL 16.
 ---
 
 ## 🧩 With my other projects
+
+<img src="docs/images/chain.svg" alt="A phishing email gives a list of sites to Cloud-SOC and rules to Detection-Lab. Cloud-SOC reads the logs of Azure and of the Windows servers. Every project sends its alerts to the SOC" width="900">
+
 | Project | Its part |
 |---|---|
 | 🎣 [**Phishing-Analyzer**](https://github.com/Yassinewex/Phishing-Analyzer) | Reads a suspicious email, says why it is phishing, and writes the rules to find who clicked |
 | 🔎 [**Detection-Lab**](https://github.com/Yassinewex/Detection-Lab) | Runs these rules, and its own, on Windows events, and proves that attacks are detected |
+| ☁️ [**Cloud-SOC**](https://github.com/Yassinewex/Cloud-SOC) | Watches Azure and Microsoft 365 with Microsoft Sentinel, together with the servers of the office |
 | 🛡️ **SOC** | Receives the alerts, for triage and investigation |
 | 🏢 [**Active Directory lab**](https://github.com/Yassinewex/Active-Directory-IIS-Lab) | The Windows network to protect |
 
-Phishing-Analyzer and Detection-Lab send their alerts here through the API: create a token in the platform, put it in the `SOC_TOKEN` variable, and add `--soc http://localhost:5000` to their command.
+Phishing-Analyzer, Detection-Lab and Cloud-SOC send their alerts here through the API: create a token in the platform, put it in the `SOC_TOKEN` variable, and add `--soc http://localhost:5000` to their command.
 
 ---
 
