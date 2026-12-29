@@ -8,13 +8,23 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 ECH = os.path.join(os.path.dirname(ICI), "samples")
 
 
+_labo = []   # dossier du laboratoire généré par ce processus
+
+
 def _fichier(nom):
-    return open(os.path.join(ECH, nom), "rb").read()
+    dossier = _labo[0] if _labo and os.path.exists(os.path.join(_labo[0], nom)) else ECH
+    with open(os.path.join(dossier, nom), "rb") as f:
+        return f.read()
 
 
 def _generer():
-    import subprocess, sys
-    subprocess.run([sys.executable, os.path.join(ECH, "generer_labo.py")], check=True, capture_output=True)
+    """Génère le laboratoire dans un dossier propre à ce processus : les tests tournent en parallèle et samples/ ne change jamais."""
+    import atexit, shutil, subprocess, sys, tempfile
+    if not _labo:
+        _labo.append(tempfile.mkdtemp())
+        atexit.register(shutil.rmtree, _labo[0], ignore_errors=True)
+        shutil.copy(os.path.join(ECH, "generer_labo.py"), _labo[0])
+    subprocess.run([sys.executable, os.path.join(_labo[0], "generer_labo.py")], check=True, capture_output=True)
 
 
 # ------------------------------------------------------------------ parsers purs
