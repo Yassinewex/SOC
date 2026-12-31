@@ -174,6 +174,7 @@ The suite was run on SQLite and on PostgreSQL 16.
 
 | Project | Its part |
 |---|---|
+| 🚀 [**BreachGate**](https://github.com/Yassinewex/BreachGate) | Attacks a web app like a hacker before launch and gives a ship / don't-ship verdict (DAST) |
 | 🎣 [**Phishing-Analyzer**](https://github.com/Yassinewex/Phishing-Analyzer) | Reads a suspicious email, says why it is phishing, and writes the rules to find who clicked |
 | 🔎 [**Detection-Lab**](https://github.com/Yassinewex/Detection-Lab) | Runs these rules, and its own, on Windows events, and proves that attacks are detected |
 | ☁️ [**Cloud-SOC**](https://github.com/Yassinewex/Cloud-SOC) | Watches Azure and Microsoft 365 with Microsoft Sentinel, together with the servers of the office |
