@@ -180,6 +180,7 @@ The suite was run on SQLite and on PostgreSQL 16.
 | 🛡️ **SOC** | Receives the alerts, for triage and investigation |
 | 🎯 [**Red-Team-Lab**](https://github.com/Yassinewex/Red-Team-Lab) | Attacks a lab Active Directory and measures which of these rules catch it |
 | 🔒 [**Cloud-Guard**](https://github.com/Yassinewex/Cloud-Guard) | Finds the open doors in the cloud and fixes them before an attack (CSPM) |
+| 🔐 [**DevSecOps-Pipeline**](https://github.com/Yassinewex/DevSecOps-Pipeline) | Blocks vulnerable code before it ships: SAST, deps, containers (DevSecOps) |
 | 🏢 [**Active Directory lab**](https://github.com/Yassinewex/Active-Directory-IIS-Lab) | The Windows network to protect |
 
 Phishing-Analyzer, Detection-Lab and Cloud-SOC send their alerts here through the API: create a token in the platform, put it in the `SOC_TOKEN` variable, and add `--soc http://localhost:5000` to their command.
